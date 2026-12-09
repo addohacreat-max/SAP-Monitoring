@@ -476,6 +476,7 @@ async function refresh(){try{await pull();render()}catch(e){alert('تعذّر ا
 async function enter(){
  LG().hidden=false;LG().innerHTML='<div class="card empty">جارٍ تحميل البيانات…</div>';
  try{await pull()}catch(e){return loginUI('تعذّر تحميل البيانات: '+(e.message||e))}
+ if(!S.users.some(u=>u.id==SBsession.user.id)){const em=SBsession.user.email||'';const {error}=await SB.from('profiles').insert({id:SBsession.user.id,full_name:em.split('@')[0]||'مدير النظام',role_id:'r_ops'});if(!error){try{await pull()}catch(e){}}}
  if(!S.users.some(u=>u.id==SBsession.user.id)){LG().innerHTML='<div class="card empty" style="width:min(420px,92vw)">حسابك غير مفعّل بعد. اطلب من المدير ربط حسابك بدور.<p><button class="btn s g" data-a="lo">تسجيل الخروج</button></p></div>';return}
  LG().hidden=true;render()}
 async function boot(){
