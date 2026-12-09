@@ -8,15 +8,17 @@
 | `index.html` | التطبيق، مرتبط بـ Supabase عند لصق الرابط والمفتاح في أعلى الملف |
 | `sql/supabase-schema.sql` | جداول Supabase وسياسات الصلاحيات (RLS) والبيانات الأولية |
 | `sql/02-supabase-patch.sql` | تحديث للمخطط ليتوافق مع التطبيق (أعمدة أسماء المستخدمين وتعديل سياسة مهام المزرعة) |
+| `sql/03-grants.sql` | منح صلاحيات الوصول للمستخدمين المسجّلين (يحل خطأ permission denied) |
 | `sql/seed_farms.sql` | المزارع الـ21 وبيوتها الـ230 بأكوادها |
 
 ## 1) إعداد Supabase
 1. أنشئ مشروعاً في Supabase.
 2. افتح **SQL Editor** ← شغّل `sql/supabase-schema.sql` كاملاً.
 3. ثم شغّل `sql/02-supabase-patch.sql`.
-4. ثم شغّل `sql/seed_farms.sql`.
-5. من **Authentication ← Users** أنشئ أول مستخدم وانسخ الـ UUID.
-6. اربطه بدور المدير:
+4. ثم شغّل `sql/03-grants.sql`.
+5. ثم شغّل `sql/seed_farms.sql`.
+6. من **Authentication ← Users** أنشئ أول مستخدم وانسخ الـ UUID.
+7. اربطه بدور المدير:
    ```sql
    insert into public.profiles(id, full_name, role_id)
    values ('UUID-المستخدم', 'مدير النظام', 'r_ops');
