@@ -213,6 +213,20 @@ aside{height:100vh;height:100dvh}
  .kpi{gap:10px}.kpi .ib{width:40px;height:40px}
  .uchip select{max-width:96px}
 }
+/* ===== شريط جانبي وعلوي ثابتان، والمحتوى يتحرك بشريط تمرير خاص (كمبيوتر وتابلت) ===== */
+@media(min-width:801px){
+ html,body{height:100%;overflow:hidden}
+ .app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+ aside{position:relative;top:auto;height:100%}
+ .col{height:100%;min-height:0;overflow:hidden}
+ .tb{position:relative;top:auto;flex:none}
+ main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;max-width:none;width:auto;margin:0;padding-inline:max(28px,calc((100% - 1680px)/2));overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(100,116,139,.55) transparent}
+ main::-webkit-scrollbar{width:11px}main::-webkit-scrollbar-track{background:transparent}
+ main::-webkit-scrollbar-thumb{background:rgba(100,116,139,.45);border-radius:10px;border:3px solid transparent;background-clip:content-box}
+ main::-webkit-scrollbar-thumb:hover{background:rgba(13,148,136,.75);background-clip:content-box}
+ :root{--stk:0px}
+}
+@media(min-width:801px) and (max-width:1100px){main{padding-inline:18px}}
 </style>
 </head>
 <body>
@@ -254,7 +268,7 @@ function add(s,n){const [y,m,d]=s.split('-').map(Number);return iso(new Date(y,m
 const T=iso(new Date()),fm=s=>s.split('-').reverse().join('/'),uid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pct=(a,b)=>b?Math.round(a/b*100):0;
-let MO=false,SBC=false,NC=new Set(),NF={to:'',st:''},LF={farm:'',from:'',to:''},MV={mat:'',date:T,cycle:'',type:'',by:'',dest:'',doc:'',note:''},MF={cycle:'',type:'',mat:'',dest:''},MVT='med',SXF='',SXOK=true,SX={feed:{date:T,farm:'',supplier:'',type:'',ft:'',qty:'',doc:'',inv:'',note:''},bed:{date:T,farm:'',supplier:'',qty:'',doc:'',inv:'',note:''},man:{date:T,farm:'',qty:'',doc:'',note:''}},CU='',DC=T,CL=new Set(),NO=new Set(),RG={cycle:'',farm:'',type:'',st:''},NT={date:T,to:'الجميع',cycle:'',farm:'',tgt:'g',task:'',text:''};
+let _ss=0,_rt='',MO=false,SBC=false,NC=new Set(),NF={to:'',st:''},LF={farm:'',from:'',to:''},MV={mat:'',date:T,cycle:'',type:'',by:'',dest:'',doc:'',note:''},MF={cycle:'',type:'',mat:'',dest:''},MVT='med',SXF='',SXOK=true,SX={feed:{date:T,farm:'',supplier:'',type:'',ft:'',qty:'',doc:'',inv:'',note:''},bed:{date:T,farm:'',supplier:'',qty:'',doc:'',inv:'',note:''},man:{date:T,farm:'',qty:'',doc:'',note:''}},CU='',DC=T,CL=new Set(),NO=new Set(),RG={cycle:'',farm:'',type:'',st:''},NT={date:T,to:'الجميع',cycle:'',farm:'',tgt:'g',task:'',text:''};
 let S={orders:[],ft:[],mt:{},mc:{},notes:[],user:'',farms:[],theme:'',mv:[],mtypes:[],mats:[]},M=iso(new Date()).slice(0,7),tab='dash',edit=null,G=[];
 let F={cycle:'',farm:'',group:'',house:'',code:'',date:T,st:'',v:'g'};
 let C={type:'prep',pm:'',cycle:'',farm:'',start:T,days:{prep:8,rear:29},rows:{}};
@@ -301,12 +315,14 @@ function mLate(){const first=[...S.orders.map(o=>o.start.slice(0,7)),T.slice(0,7
  for(;;m++){if(m>12){m=1;y++}const ym=y+'-'+String(m).padStart(2,'0');if(mEnd(ym)>=T)break;cUnits().forEach(u=>ST('m',u).forEach((n,i)=>{const k=ym+'|'+u;if(!mGet(k,i).done)r.push({ym:k,i,n,date:mEnd(ym)})}))}return r}
 const lateN=()=>all().filter(x=>!x.t.done&&x.date<T).length+mLate().length;
 function render(){
+ _ss=mn.scrollTop||0;
  {const ap=document.getElementById('app');if(ap&&ap.classList)ap.classList.toggle('mini',isMini());ap.classList.toggle('open',MO)}
  if(!can(tab,1)){const f=PK.find(k=>can(k[0],1));tab=f?f[0]:'none'}
  sb.innerHTML=`<div class="logo"><img class="lgi" src="${LOGO}" alt=""><div>SAP Closing Management<small>قسم العمليات الحية</small><small>شركة دواجن الدوحة</small></div><button class="sbt" data-a="sbt" title="طي / توسيع القائمة">${ic('menu')}</button><button class="sbt xc" data-a="menu" title="إغلاق القائمة">✕</button></div>`+`<nav class="nv">${GR.map(([g,ks])=>{const v=ks.filter(k=>can(k,1));return v.length?`<h6 data-a="sgc" data-g="${g}"><span>${g}</span><i>${NC.has(g)?'◂':'▾'}</i></h6>`+(NC.has(g)&&!isMini()?'':v.map(k=>{const l=(TABS.find(t=>t[0]==k)||[])[1],n=k=='late'?lateN():k=='notes'?insBadge():0;return `<button class="nav ${tab==k?'on':''}" data-a="tab" data-k="${k}" title="${l}">${ic(k)}<span>${l}</span>${n?`<b>${n}</b>`:''}</button>`}).join('')):''}).join('')}</nav><button class="nav lo2" data-a="lo" title="تسجيل الخروج">${ic('out')}<span>تسجيل الخروج</span></button>`;
  {const t=document.getElementById('tb');if(t)t.innerHTML=tbHTML()}
  mn.innerHTML=(({dash,create:()=>form(C.type),fs:fsTab,reg,daily,dc,mv:mvTab,late,month,notes:notesTab,farms:farmsTab,perm:permTab})[tab]||(()=>'<div class="card empty">لا توجد صلاحيات لهذا المستخدم. اختر مستخدماً آخر من أسفل الشريط الجانبي.</div>'))();
  md.innerHTML=edit?modal():'';
+ mn.scrollTop=_rt==tab?_ss:0;_rt=tab
 }
 function kpi(c,i,v,l){return `<div class="card kpi"><div class="ib" style="background:${c}">${ic(i)}</div><div><h3>${v}</h3><span>${l}</span></div></div>`}
 function form(type){
@@ -570,7 +586,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  const W3=['delsx','del','delf','dft','delmv','dn','dtn','delu','delr','delg'],W2=['addsx','tg','create','edit','aft','dt','dd2','at','ad','addmv','addmt','addmm','addn','ndn','rpl','mt','ds','dss','addf','demo','addu','addr','addg'],need=W3.includes(a)?3:W2.includes(a)?2:0;
  if(['ds','dss','mt'].includes(a)&&!okUnit(D.ym)){alert('هذه القائمة ليست ضمن وحدتك');return}
  if(need&&!can(tab,need)){alert('ليست لديك صلاحية '+(need==3?'الحذف':'التعديل')+' في هذا التبويب');return}
- if(a=='tab'){tab=D.k;MO=false;try{window.scrollTo(0,0)}catch(e){}}else if(a=='menu')MO=!MO;else if(a=='create')return create(D.k);else if(a=='exp')return exGo(D.k,D.f);else if(a=='cu')CU=D.u;else if(a=='sbt'){SBC=!SBC;try{localStorage.setItem('sapSb',SBC?'1':'0')}catch(e){}}else if(a=='sgc'){NC.has(D.g)?NC.delete(D.g):NC.add(D.g);try{localStorage.setItem('sapNC',JSON.stringify([...NC]))}catch(e){}}else if(a=='login')return doLogin();else if(a=='lo')return logout();else if(a=='rf')return refresh();else if(a=='demo'){if(SB_ON){alert('البيانات التجريبية غير متاحة عند الربط بـ Supabase');return}return demo()}
+ if(a=='tab'){tab=D.k;MO=false;try{window.scrollTo(0,0);mn.scrollTop=0}catch(e){}}else if(a=='menu')MO=!MO;else if(a=='create')return create(D.k);else if(a=='exp')return exGo(D.k,D.f);else if(a=='cu')CU=D.u;else if(a=='sbt'){SBC=!SBC;try{localStorage.setItem('sapSb',SBC?'1':'0')}catch(e){}}else if(a=='sgc'){NC.has(D.g)?NC.delete(D.g):NC.add(D.g);try{localStorage.setItem('sapNC',JSON.stringify([...NC]))}catch(e){}}else if(a=='login')return doLogin();else if(a=='lo')return logout();else if(a=='rf')return refresh();else if(a=='demo'){if(SB_ON){alert('البيانات التجريبية غير متاحة عند الربط بـ Supabase');return}return demo()}
  else if(a=='today')F.date=T;else if(a=='clr')F.date='';
  else if(a=='del'){const last=!S.orders.some(x=>x!=o&&x.farm==o.farm&&x.cycle==o.cycle&&x.type==o.type);if(!confirm('حذف أمر الإنتاج '+o.code+'؟ سيُحذف معه مهامه وملاحظاته'+(last?'، ومهام المزرعة العامة الناتجة عن فتحه (هو آخر أمر لهذه المزرعة والدورة والمرحلة)':'')+'.'))return;S.orders=S.orders.filter(x=>x!=o);S.notes=S.notes.filter(n=>n.tgt!='h:'+o.id);if(last){const keep=new Set([...S.mv,...S.sx].map(m=>m.tid));S.ft=S.ft.filter(t=>!(t.farm==o.farm&&t.cycle==o.cycle&&t.type==o.type)||keep.has(t.id))}}
  else if(a=='edit')edit=o.id;else if(a=='x')edit=null;
