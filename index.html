@@ -616,15 +616,15 @@ else if(a=='addsx'){document.querySelectorAll('.sxi').forEach(e=>SX[MVT][e.datas
  if(!SXOK){alert('جدول stock_moves غير موجود في Supabase بعد — نفّذ ملف SQL المرفق أولاً ثم حدّث الصفحة');return}
  const sx={id:uid(),kind:k,date:m.date,farm:m.farm,supplier:(m.supplier||'').trim(),type:m.type||'',ft:m.ft||'',qty:+m.qty,doc:m.doc.trim(),inv:(m.inv||'').trim(),note:(m.note||'').trim(),user:who(),at:now(),tid:''};
  {const os=S.orders.filter(o=>o.farm==sx.farm).sort((a,b)=>a.start<b.start?1:-1),o=os.find(o=>o.start<=sx.date&&sx.date<=end(o))||os.find(o=>o.start<=sx.date)||os[os.length-1];
-  {const nm=k=='feed'?'حركة مخزنية · '+sx.type+' · علف '+sx.ft:k=='bed'?'حركة مخزنية · نشارة'+(sx.type?' · '+sx.type:''):'حركة مخزنية · سماد';
-   const t2={...mk(nm),farm:sx.farm,cycle:o?o.cycle:'',type:o?o.type:'',date:sx.date,done:true,by:who(),at:now(),doc:sx.doc,note:'الكمية: '+sx.qty+(sx.supplier?' · المورد: '+sx.supplier:'')+(sx.inv?' · فاتورة: '+sx.inv:'')+(sx.note?' — '+sx.note:'')};S.ft.push(t2);sx.tid=t2.id}}
+  if(o){const nm=k=='feed'?'حركة مخزنية · '+sx.type+' · علف '+sx.ft:k=='bed'?'حركة مخزنية · نشارة'+(sx.type?' · '+sx.type:''):'حركة مخزنية · سماد';
+   const t2={...mk(nm),farm:sx.farm,cycle:o?o.cycle:'',type:o.type,date:sx.date,done:true,by:who(),at:now(),doc:sx.doc,note:'الكمية: '+sx.qty+(sx.supplier?' · المورد: '+sx.supplier:'')+(sx.inv?' · فاتورة: '+sx.inv:'')+(sx.note?' — '+sx.note:'')};S.ft.push(t2);sx.tid=t2.id}else alert('سُجّلت الحركة، لكنها لن تظهر ضمن مهام المزرعة لعدم وجود أمر إنتاج لهذه المزرعة.')}
  S.sx.push(sx);
  m.qty='';m.doc='';m.inv='';m.note=''}
 else if(a=='delsx'){const m=S.sx.find(x=>x.id==D.id);if(!m||!confirm('حذف هذا السجل وما أُضيف منه للمهام؟'))return;S.ft=S.ft.filter(t=>t.id!=m.tid);S.sx=S.sx.filter(x=>x!=m)}
 else if(a=='addmv'){document.querySelectorAll('.mvi').forEach(e=>MV[e.dataset.k]=e.value);const m=MV;if(!m.date||!m.cycle.trim()||!m.type||!m.mat||!m.by||!m.dest||!m.doc.trim()){alert('أكمل التاريخ والدورة ونوع الحركة ونوع المادة وبواسطة والمزرعة/المستودع ورقم المستند');return}
   const mv={id:uid(),date:m.date,cycle:m.cycle.trim(),type:m.type,mat:m.mat,by:m.by,dest:m.dest,doc:m.doc.trim(),note:m.note.trim(),user:who(),at:now(),tid:''};
   const os=S.orders.filter(o=>o.farm==m.dest&&o.cycle==mv.cycle),o=os.find(o=>o.start<=m.date&&m.date<=end(o))||os[0];
-  if(o||m.dest!=WH){const t={...mk('حركة مخزنية · '+mv.type+' · '+mv.mat),farm:m.dest,cycle:mv.cycle,type:o?o.type:'',date:m.date,done:true,by:who(),at:now(),doc:mv.doc,note:mv.by+(mv.note?' — '+mv.note:'')};S.ft.push(t);mv.tid=t.id}
+  if(o){const t={...mk('حركة مخزنية · '+mv.type+' · '+mv.mat),farm:m.dest,cycle:mv.cycle,type:o.type,date:m.date,done:true,by:who(),at:now(),doc:mv.doc,note:mv.by+(mv.note?' — '+mv.note:'')};S.ft.push(t);mv.tid=t.id}else if(m.dest!=WH)alert('سُجّلت الحركة، لكنها لن تظهر ضمن مهام المزرعة لعدم وجود أمر إنتاج لهذه المزرعة.')
   S.mv.push(mv);MV.doc='';MV.note=''}
  else if(a=='delmv'){const m=S.mv.find(x=>x.id==D.id);if(!confirm('حذف الحركة وما أُضيف منها للمهام؟'))return;S.ft=S.ft.filter(t=>t.id!=m.tid);S.mv=S.mv.filter(x=>x!=m)}
  else if(a=='rpl'){const n=S.notes.find(x=>x.id==D.id),tx=document.getElementById('rt'+D.id).value.trim(),k=document.getElementById('rk'+D.id).value||'reply';if(!tx&&k!='done')return;(n.replies=n.replies||[]).push({id:uid(),user:who(),kind:k,text:tx||'تم التنفيذ',at:now()});if(k=='done'){n.done=true;n.doneBy=who();n.doneAt=now()}}
@@ -799,7 +799,7 @@ function rows(){
  const os=S.orders.filter(o=>fid[o.farm]);
  R.production_orders=os.map(o=>Object.assign({id:o.id,type:o.type,farm_id:fid[o.farm],house_no:+o.house,cycle:o.cycle,code:o.code,project_manager:N(o.pm),start_date:o.start,actual_end:N(o.actualEnd),manual_status:N(o.st),status_by_name:N(o.stBy),status_at:N(o.stAt),created_by_name:N(o.by),day_nos:o.days.map(d=>d.n)},o.cat?{created_at:o.cat}:{}));
  R.order_tasks=os.flatMap(o=>o.days.flatMap(d=>d.tasks.map((t,i)=>({id:t.id,order_id:o.id,day_no:d.n,pos:i,name:t.name,done:!!t.done,done_by_name:N(t.by),done_at:N(t.at),doc_no:N(t.doc),note:N(t.note)}))));
- R.farm_tasks=S.ft.filter(t=>fid[t.farm]).map(t=>({id:t.id,farm_id:fid[t.farm],cycle:t.cycle||'',type:t.type||null,due_date:t.date,name:t.name,done:!!t.done,done_by_name:N(t.by),done_at:N(t.at),doc_no:N(t.doc),note:N(t.note)}));
+ R.farm_tasks=S.ft.filter(t=>fid[t.farm]&&t.type).map(t=>({id:t.id,farm_id:fid[t.farm],cycle:t.cycle||'',type:t.type||null,due_date:t.date,name:t.name,done:!!t.done,done_by_name:N(t.by),done_at:N(t.at),doc_no:N(t.doc),note:N(t.note)}));
  R.movements=S.mv.filter(m=>m.dest==WH||fid[m.dest]).map(m=>Object.assign({id:m.id,move_date:m.date,cycle:m.cycle,type:m.type,material:m.mat,by_role:m.by,dest_farm_id:m.dest==WH?null:fid[m.dest],doc_no:m.doc,note:N(m.note),task_id:S.ft.some(t=>t.id==m.tid)?m.tid:null,created_by_name:N(m.user)},m.at?{created_at:m.at}:{}));
  R.notes=S.notes.filter(n=>!n.farm||fid[n.farm]).map(n=>Object.assign({id:n.id,note_date:n.date,cycle:N(n.cycle),farm_id:n.farm?fid[n.farm]:null,target:n.tgt[0]=='h'?'h':n.tgt,order_id:n.tgt[0]=='h'&&os.some(o=>o.id==n.tgt.slice(2))?n.tgt.slice(2):null,task_ref:N(n.taskId),task_name:N(n.tname),body:n.text,assigned_to:n.to||'الجميع',done:!!n.done,done_by_name:N(n.doneBy),done_at:N(n.doneAt),created_by_name:N(n.user)},n.at?{created_at:n.at}:{}));
  R.note_replies=S.notes.flatMap(n=>(n.replies||[]).map(r=>Object.assign({id:r.id,note_id:n.id,body:r.text,kind:r.kind||'reply',created_by_name:N(r.user)},r.at?{created_at:r.at}:{}))).filter(r=>R.notes.some(n=>n.id==r.note_id));
